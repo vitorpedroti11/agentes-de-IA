@@ -18,6 +18,8 @@
       "prioridade": "A | B",
       "score": 0,
       "score_detalhe": { "dor": 0, "capacidade": 0, "acesso": 0, "timing": 0 },
+      "score_notas": { "dor": "de onde veio o subtotal, 1 frase", "capacidade": "", "acesso": "", "timing": "" },
+      "confianca_geral": "alta | média | baixa — quanto da análise acima é dado confirmado vs. indício",
       "cnpj": {
         "numero": "00.000.000/0000-00",
         "razao_social": "",
@@ -39,22 +41,32 @@
         "outros_socios": [{ "nome": "", "qualificacao": "" }]
       },
       "presenca": {
-        "site": { "url": "", "status": "inexistente | ruim | antigo | ok", "nota": "evidência curta" },
+        "site": {
+          "url": "", "status": "inexistente | ruim | antigo | ok", "nota": "evidência curta",
+          "auditoria": "opcional: resultado de `python3 ferramentas/analisar_site.py <url>` colado aqui (tempo_resposta_ms, https, title, meta_description, tem_viewport_mobile, metodo etc.) — null se o site não existe"
+        },
         "instagram": { "url": "OBRIGATÓRIO: URL do perfil da empresa", "seguidores": 0, "publicacoes": 0, "ultimo_post": "AAAA-MM-DD", "status": "parado | fraco | ok | não encontrado", "nota": "evidência curta" },
         "google": { "url": "", "nota": 0.0, "avaliacoes": 0, "observacao": "" },
         "anuncios": { "ativos": "true | false | null (não verificado)", "fonte": "URL da Biblioteca de Anúncios", "observacao": "" }
       },
-      "dores": ["dor observada com evidência"],
+      "dores": ["dor observada com evidência — terminar com (confirmado) ou (indicativo — o que falta confirmar)"],
+      "pontos_positivos": ["o que já funciona bem na presença digital, com evidência — não inventar elogio"],
       "produto": {
         "recomendado": "Site | Pacote Inicial",
         "valor": "R$ 1.000–1.500 | R$ 1.500/mês × 3",
         "justificativa": "uma frase ligada à dor"
       },
       "gancho": "por que abordar agora",
-      "contato": { "whatsapp": "DDD+número da empresa", "instagram": "@perfil", "email": "", "melhor_horario": "" },
+      "contato": {
+        "whatsapp": "DDD+número da empresa", "instagram": "@perfil",
+        "email": "", "email_fonte": "URL onde o e-mail foi encontrado publicamente (site, bio, CNPJ) — obrigatório se email preenchido",
+        "melhor_horario": ""
+      },
       "mensagens": {
         "whatsapp": "",
         "instagram_dm": "",
+        "email_assunto": "opcional: só se contato.email estiver preenchido e verificado",
+        "email": "opcional: corpo do e-mail — rascunho para o Vitor revisar e enviar, o agente NUNCA envia",
         "follow_up_d3": "",
         "follow_up_d7": "",
         "ligacao": "opcional: roteiro curto para ligação/visita"

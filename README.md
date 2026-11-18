@@ -42,7 +42,7 @@ Isso só lê os `.html` que os dois agentes já geram — não mexe em nenhum `.
 | O método | `metodologia/prospeccao.md` | `metodologia/conteudo.md` |
 | O estado | `clientes/adspot/oferta.md` | `clientes/adspot/conteudo/<cliente>/cliente.json` (um por cliente da agência) |
 | A memória | `.claude/agent-memory/prospector-adspot/MEMORY.md` | `.claude/agent-memory/conteudo-adspot/MEMORY.md` |
-| Ferramentas | `ferramentas/consulta_cnpj.py`, `ferramentas/gerar_html.py`, `ferramentas/modelo-prospeccao.html` | `ferramentas/gerar_conteudo_html.py`, `ferramentas/modelo-conteudo.html` |
+| Ferramentas | `ferramentas/consulta_cnpj.py`, `ferramentas/analisar_site.py`, `ferramentas/listar_leads_anteriores.py`, `ferramentas/gerar_html.py`, `ferramentas/modelo-prospeccao.html` | `ferramentas/gerar_conteudo_html.py`, `ferramentas/modelo-conteudo.html` |
 
 ## Prospector Adspot
 
@@ -61,10 +61,12 @@ Veja o formato em `clientes/adspot/prospeccoes/exemplo-ficticio.html` (dados fic
 ### Ferramentas avulsas
 ```
 python3 ferramentas/consulta_cnpj.py 12.345.678/0001-90     # dados da Receita + sócios + decisor sugerido
+python3 ferramentas/analisar_site.py https://site-do-lead.com.br         # tempo de resposta, HTTPS, SEO on-page, responsividade
+python3 ferramentas/listar_leads_anteriores.py --nicho dentista          # evita repetir empresa/CNPJ já prospectado
 python3 ferramentas/gerar_html.py <prospeccao>.json         # gera a página visual
 python3 ferramentas/gerar_html.py <prospeccao>.json --pagina saida.html   # + versão para publicar (celular)
 ```
-Só usam a biblioteca padrão do Python 3.
+Só usam a biblioteca padrão do Python 3 (`analisar_site.py` usa Playwright automaticamente só se já estiver instalado no ambiente — sem isso, cai sozinho num modo básico com métrica real mesmo assim).
 
 ### Antes da primeira rodada
 Preencha em `clientes/adspot/oferta.md`: região de atuação, Instagram/WhatsApp da Adspot, cases e se a verba de anúncio está inclusa no pacote.

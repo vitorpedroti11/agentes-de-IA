@@ -352,10 +352,25 @@ section.block h2{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
   }
   function nivel(s){ s = String(s||"").toLowerCase(); if (!s || /verificad|confirmad/.test(s)) return "mid"; return /inexist|parad|ruim|fraco|sem|nao|não|incomplet/.test(s) ? "bad" : /regular|medio|médio|antigo/.test(s) ? "mid" : "good"; }
 
+  function auditoriaSite(a){
+    if (!a || typeof a !== "object") return "";
+    var itens = [];
+    if (a.tempo_resposta_ms != null) itens.push((a.tempo_resposta_ms > 2000 ? "lento: " : "") + a.tempo_resposta_ms + "ms de resposta");
+    if (a.tempo_carregamento_navegador_ms != null) itens.push("carrega em " + (a.tempo_carregamento_navegador_ms/1000).toFixed(1) + "s no navegador");
+    itens.push(a.https ? "HTTPS ok" : "sem HTTPS");
+    if (a.tem_viewport_mobile === false) itens.push("sem viewport mobile (não é responsivo)");
+    if (a.quebra_layout_mobile) itens.push("layout quebra no celular");
+    if (!a.meta_description) itens.push("sem meta description (SEO)");
+    if ((a.erros_console||[]).length) itens.push(a.erros_console.length + " erro(s) de console");
+    var metodo = a.metodo ? ' <small>· auditoria '+esc(a.metodo)+'</small>' : "";
+    return itens.length ? '<div class="check"><span class="ic '+(a.tempo_resposta_ms>2000||a.quebra_layout_mobile||a.tem_viewport_mobile===false?"bad":"mid")+'">i</span><div>'+esc(itens.join(" · "))+metodo+'</div></div>' : "";
+  }
+
   function presenca(l){
     var p = l.presenca || {}, s = p.site||{}, ig = p.instagram||{}, g = p.google||{}, ad = p.anuncios||{};
     var h = "";
     h += checkItem(nivel(s.status), "Site: " + (s.status||"—"), s.nota || s.url, url(s.url));
+    h += auditoriaSite(s.auditoria);
     var igd = [ig.seguidores!=null ? Number(ig.seguidores).toLocaleString("pt-BR")+" seguidores" : "", ig.ultimo_post ? "último post "+dataBr(ig.ultimo_post) : "", ig.nota].filter(Boolean).join(" · ");
     h += checkItem(nivel(ig.status), "Instagram: " + (ig.status||"—"), igd, url(ig.url));
     if (g.nota != null) h += checkItem(g.nota >= 4.3 ? "good" : g.nota >= 4 ? "mid" : "bad", "Google: " + String(g.nota).replace(".",",") + " ★ (" + (g.avaliacoes||0) + " avaliações)", g.observacao, url(g.url));
@@ -367,13 +382,16 @@ section.block h2{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
 
   function mensagens(l){
     var m = l.mensagens || {};
-    var tipos = [["whatsapp","WhatsApp"],["instagram_dm","Direct"],["follow_up_d3","Follow-up D+3"],["follow_up_d7","Follow-up D+7"],["ligacao","Ligação/visita"]].filter(function(t){return m[t[0]];});
+    var tipos = [["whatsapp","WhatsApp"],["instagram_dm","Direct"],["email","E-mail (rascunho)"],["follow_up_d3","Follow-up D+3"],["follow_up_d7","Follow-up D+7"],["ligacao","Ligação/visita"]].filter(function(t){return m[t[0]];});
     if (!tipos.length) return '<p class="why">Sem mensagens.</p>';
+    var assunto = m.email_assunto ? '<p class="why" data-assunto style="'+(tipos[0][0]==="email"?"":"display:none")+'"><b>Assunto:</b> '+esc(m.email_assunto)+'</p>' : "";
     return '<div class="tabs" role="tablist">' + tipos.map(function(t,i){ return '<button class="tab" role="tab" data-k="'+t[0]+'" aria-selected="'+(i===0)+'">'+t[1]+'</button>'; }).join("") + '</div>'
+      + assunto
       + '<div class="msg" data-msg>'+esc(m[tipos[0][0]])+'</div>'
       + '<div class="msg-actions"><button class="btn small" data-copy>Copiar</button>'
       + (waNum(l) ? '<a class="btn small primary" data-wa target="_blank" rel="noopener" href="#">Abrir no WhatsApp</a>' : '')
-      + '</div>';
+      + '</div>'
+      + (m.email ? '<p class="why" style="font-size:12px">O agente só redige — o envio é sempre manual, pelo seu e-mail.</p>' : '');
   }
   function waNum(l){ var n = String(((l.contato||{}).whatsapp)||"").replace(/\D/g,""); if (!n) return ""; return n.length <= 11 ? "55"+n : n; }
 
@@ -419,6 +437,7 @@ section.block h2{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
           + '<div class="meta"><span class="tag prio-'+esc(l.prioridade)+'">'+esc(l.prioridade)+'</span><span class="tag">'+esc(nicho(l.nicho))+'</span>'
           + (l.bairro ? '<span class="tag">'+esc(l.bairro)+'</span>' : '')
           + (pr.recomendado ? '<span class="tag prod">'+esc(pr.recomendado)+(pr.valor?' · '+esc(pr.valor):'')+'</span>' : '')
+          + (l.confianca_geral ? '<span class="tag'+(/alta/i.test(l.confianca_geral)?' ok':/baixa/i.test(l.confianca_geral)?' warn':'')+'" title="Nível de confiança da análise">confiança: '+esc(l.confianca_geral)+'</span>' : '')
           + '</div></div>'
         + '<div class="head-right"><select class="status-sel" aria-label="Status">'+STATUS.map(function(x){return '<option'+(x===s.status?' selected':'')+'>'+esc(x)+'</option>';}).join("")+'</select><span class="chev">▾</span></div>'
       + '</div>'
@@ -440,8 +459,10 @@ section.block h2{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
         + '</div>'
         + '<div class="panel"><h4>Presença digital · a dor</h4>'+presenca(l)
           + ((l.dores||[]).length ? '<ul class="dores">'+l.dores.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>' : '')
+          + ((l.pontos_positivos||[]).length ? '<h4 style="margin-top:14px">O que já funciona bem</h4><ul class="dores">'+l.pontos_positivos.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>' : '')
           + (pr.justificativa ? '<h4 style="margin-top:14px">Por que '+esc(pr.recomendado||"esta oferta")+'</h4><p class="why">'+esc(pr.justificativa)+'</p>' : '')
-          + (l.score_detalhe ? '<p class="why" style="font-size:13px">Dor '+esc(l.score_detalhe.dor)+'/40 · Capacidade '+esc(l.score_detalhe.capacidade)+'/30 · Acesso '+esc(l.score_detalhe.acesso)+'/15 · Timing '+esc(l.score_detalhe.timing)+'/15</p>' : '')
+          + (l.score_detalhe ? '<p class="why" style="font-size:13px">Dor '+esc(l.score_detalhe.dor)+'/40 · Capacidade '+esc(l.score_detalhe.capacidade)+'/30 · Acesso '+esc(l.score_detalhe.acesso)+'/15 · Timing '+esc(l.score_detalhe.timing)+'/15'+(l.confianca_geral?' · Confiança da análise: '+esc(l.confianca_geral):'')+'</p>' : '')
+          + (l.score_notas ? '<ul class="dores" style="color:var(--ink-3)">'+["dor","capacidade","acesso","timing"].filter(function(k){return l.score_notas[k];}).map(function(k){return '<li>'+esc(k)+': '+esc(l.score_notas[k])+'</li>';}).join("")+'</ul>' : '')
         + '</div>'
         + '<div class="panel"><h4>Abordagem</h4>'+mensagens(l)
           + (l.gancho ? '<p class="why"><b>Gancho:</b> '+esc(l.gancho)+'</p>' : '')
@@ -459,12 +480,17 @@ section.block h2{font-size:18px;letter-spacing:-.01em;margin:0 0 10px}
     el.querySelector(".notes").oninput = function(e){ st(l.id).notas = e.target.value; save(state); };
 
     var atual = Object.keys(l.mensagens||{})[0];
-    var tabs = el.querySelectorAll(".tab"), box = el.querySelector("[data-msg]"), wa = el.querySelector("[data-wa]");
+    var tabs = el.querySelectorAll(".tab"), box = el.querySelector("[data-msg]"), wa = el.querySelector("[data-wa]"), assuntoEl = el.querySelector("[data-assunto]");
     if (tabs.length) atual = tabs[0].dataset.k;
     function setWa(){ if (wa) wa.href = "https://wa.me/"+waNum(l)+"?text="+encodeURIComponent((l.mensagens||{})[atual]||""); }
-    tabs.forEach(function(t){ t.onclick = function(){ tabs.forEach(function(x){x.setAttribute("aria-selected","false");}); t.setAttribute("aria-selected","true"); atual = t.dataset.k; box.textContent = l.mensagens[atual]; setWa(); }; });
-    setWa();
-    var cp = el.querySelector("[data-copy]"); if (cp) cp.onclick = function(){ copy((l.mensagens||{})[atual]||""); };
+    function setAssunto(){ if (assuntoEl) assuntoEl.style.display = atual === "email" ? "" : "none"; }
+    tabs.forEach(function(t){ t.onclick = function(){ tabs.forEach(function(x){x.setAttribute("aria-selected","false");}); t.setAttribute("aria-selected","true"); atual = t.dataset.k; box.textContent = l.mensagens[atual]; setWa(); setAssunto(); }; });
+    setWa(); setAssunto();
+    var cp = el.querySelector("[data-copy]"); if (cp) cp.onclick = function(){
+      var m = l.mensagens||{};
+      var texto = atual === "email" && m.email_assunto ? "Assunto: "+m.email_assunto+"\n\n"+(m.email||"") : (m[atual]||"");
+      copy(texto);
+    };
     function marcarEnviado(){ var s2 = st(l.id); if (s2.status === STATUS[0]) { s2.status = STATUS[1]; save(state); el.querySelector(".status-sel").value = STATUS[1]; kpis(); } }
     var qwa = el.querySelector("[data-qwa]"); if (qwa) qwa.addEventListener("click", marcarEnviado);
     var qdm = el.querySelector("[data-qdm]"); if (qdm) qdm.addEventListener("click", function(){

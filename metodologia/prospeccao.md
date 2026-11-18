@@ -65,6 +65,14 @@ Para cada lead, verificar e **registrar a evidência** (link, data, número):
 3. **Google Meu Negócio** — nota e número de avaliações, fotos recentes, horário preenchido, responde avaliações?
 4. **Anúncios** — Biblioteca de Anúncios da Meta (facebook.com/ads/library): tem anúncio ativo? Há quanto tempo?
 
+### 3.1 Auditoria técnica do site — métrica real, não opinião
+
+Se o lead tem site, rodar `python3 ferramentas/analisar_site.py <url>` antes de classificar `presenca.site.status`. A ferramenta mede, sem precisar de API paga: tempo de resposta, HTTPS, title, meta description, viewport mobile — e, quando o pacote `playwright` estiver instalado no ambiente, também tempo real de carregamento no navegador, erros de console e se o layout quebra em largura de celular (375px). O campo `metodo` do resultado diz qual dos dois níveis rodou; colar o resultado inteiro em `presenca.site.auditoria`. Guia de leitura: resposta acima de ~2s é lenta; sem meta description é falha de SEO básico; sem viewport mobile não é responsivo. Nunca classificar "site ruim" só por impressão quando a ferramenta roda — usar o número.
+
+### 3.2 Confirmado vs. indicativo — nunca misturar os dois
+
+Toda `dor` e todo `ponto_positivo` termina com `(confirmado)` ou `(indicativo — o que falta confirmar)`. "Confirmado" é dado visto diretamente (a página carregou e não tem meta description; o post tem data visível). "Indicativo" é inferência razoável sem confirmação direta (poucos posts recentes sugerem perfil parado, mas não dá pra abrir o Instagram pra ver a data exata). `confianca_geral` do lead resume isso: **alta** (quase tudo confirmado), **média** (mistura, com itens-chave confirmados), **baixa** (maioria indicativa — citar isso ao Vitor antes de ele abordar). `score_notas` registra, em uma frase por bloco, de onde veio cada subtotal de `score_detalhe` — não deixar só o número sem explicação.
+
 ### O ponto ideal: "bom negócio, vitrine fraca"
 
 Nota Google ≥ 4,3 com 50+ avaliações **e** presença digital fraca. O cliente já entrega bem, só não aparece. Essa é a abordagem mais fácil de fazer com autoridade: o elogio é real e a dor é visível.
@@ -150,6 +158,7 @@ Faixa de preço do site: **R$ 1.000** para institucional de 1 página/landing; *
 3. Follow-up D+3 com valor (uma ideia concreta, não "viu minha mensagem?").
 4. Follow-up D+7 de encerramento ("fecho por aqui, se fizer sentido depois é só chamar").
 5. Presencial para restaurante e salão quando for na mesma região.
+6. **E-mail — sempre rascunho, nunca envio.** Se um e-mail comercial for encontrado publicamente (site, rodapé, Google Meu Negócio, CNPJ), verificar o formato (regex básico: `algo@algo.algo`) e preencher `contato.email` + `contato.email_fonte` com a URL onde apareceu. Nunca usar e-mail genérico de formulário de terceiro (ex.: `contato@plataformadeagendamento.com`) nem adivinhar `contato@site.com.br` sem ver o endereço de verdade em algum lugar. Escrever `mensagens.email_assunto` (curto, específico, sem clickbait) e `mensagens.email` seguindo a mesma estrutura de 5 passos acima, um pouco mais desenvolvida que o WhatsApp (e-mail aceita 2–3 parágrafos curtos). **O agente nunca envia e-mail nenhum** — o rascunho fica pronto pra o Vitor revisar, editar e enviar pela própria conta.
 
 ### ✅ Exemplo aprovado (padrão)
 > Oi, Marina! Aqui é o Vitor, da Adspot. Vi que o Studio Bela tem 4,9 no Google com mais de 180 avaliações — dá pra ver que o trabalho é muito bem feito. Só que o Instagram não mostra isso: último post em junho e sem Reels dos resultados. A gente organiza o perfil, grava e edita os vídeos e coloca anúncio pra quem mora perto. Posso te mandar 3 ideias do que eu faria no perfil de vocês?
@@ -177,6 +186,19 @@ Um JSON por prospecção em `clientes/adspot/prospeccoes/AAAA-MM-DD_<cidade>_<ni
 python3 ferramentas/gerar_html.py clientes/adspot/prospeccoes/<arquivo>.json
 ```
 
+`gerar_html.py` também valida: CNPJ e e-mail repetidos dentro do mesmo lote, formato de e-mail, e-mail sem fonte registrada. Corrigir todo aviso antes de considerar a entrega pronta.
+
 O HTML é a entrega. O JSON é a fonte da verdade (reprocessável, versionável).
+
+### 8.1 Checar duplicata antes de mapear candidatos
+
+Antes de qualquer busca nova, rodar:
+
+```
+python3 ferramentas/listar_leads_anteriores.py --nicho <nicho>
+python3 ferramentas/listar_leads_anteriores.py --cidade <cidade ou região>
+```
+
+Isso lê todos os `clientes/adspot/prospeccoes/*.json` (leads e descartados) e lista nome/CNPJ/cidade de forma determinística — não depende de lembrar quais arquivos já existem nem de reler cada um manualmente. Usar o resultado para não repetir empresa nem CNPJ já visto, mesmo em prospecções de meses atrás.
 
 **Padrão celular:** a página é pensada primeiro para o celular, porque a abordagem acontece no WhatsApp e no Instagram do telefone. Cada lead mostra, sem precisar abrir, os botões **WhatsApp** (abre a conversa com a mensagem pronta), **Direct** (copia a mensagem e abre o Direct do dono ou da clínica) e **Ligar**. Os filtros ficam recolhidos em "Filtros"; ao abrir um lead, a abordagem aparece primeiro. "Copiar planilha" copia a lista para colar no Google Sheets ou no Excel. Para abrir no celular, publicar com `--pagina` e usar o link da página.

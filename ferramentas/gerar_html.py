@@ -15,6 +15,8 @@ import json
 import re
 from pathlib import Path
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
 MODELO = Path(__file__).with_name("modelo-prospeccao.html")
 MARCADOR = "/*__DADOS__*/"
 PRIORIDADES = {"A", "B", "C"}
@@ -49,6 +51,8 @@ def validar(dados):
     if not isinstance(leads, list):
         raise SystemExit("JSON inválido: falta a lista 'leads'.")
     ids = set()
+    emails_vistos = {}
+    cnpjs_vistos = {}
     for i, lead in enumerate(leads):
         nome = lead.get("nome_fantasia") or f"lead {i}"
         lead.setdefault("id", f"lead-{i}")
@@ -68,6 +72,27 @@ def validar(dados):
             avisos.append(f"{nome}: sem Instagram do dono (preencher ou 'não encontrado')")
         if not (lead.get("mensagens") or {}).get("whatsapp"):
             avisos.append(f"{nome}: sem mensagem de WhatsApp")
+
+        cnpj_num = (lead.get("cnpj") or {}).get("numero")
+        if cnpj_num:
+            if cnpj_num in cnpjs_vistos:
+                avisos.append(f"{nome}: CNPJ {cnpj_num} repetido — já usado por {cnpjs_vistos[cnpj_num]}")
+            else:
+                cnpjs_vistos[cnpj_num] = nome
+
+        email = (lead.get("contato") or {}).get("email")
+        if email:
+            if not EMAIL_RE.match(email):
+                avisos.append(f"{nome}: e-mail '{email}' com formato inválido")
+            if not (lead.get("contato") or {}).get("email_fonte"):
+                avisos.append(f"{nome}: e-mail preenchido sem 'contato.email_fonte' (onde foi encontrado publicamente)")
+            email_norm = email.strip().lower()
+            if email_norm in emails_vistos:
+                avisos.append(f"{nome}: e-mail {email} repetido — já usado por {emails_vistos[email_norm]}")
+            else:
+                emails_vistos[email_norm] = nome
+            if (lead.get("mensagens") or {}).get("email") and not (lead.get("mensagens") or {}).get("email_assunto"):
+                avisos.append(f"{nome}: tem rascunho de e-mail mas sem assunto")
     return avisos
 
 
