@@ -62,7 +62,8 @@ A lista é usada no celular, na hora de abordar. O modelo `ferramentas/modelo-pr
 8. **Recomendar a oferta** — regra da seção 6 da metodologia, com `justificativa` em uma frase ligada à dor observada.
 9. **Escrever a abordagem** — WhatsApp (máx. 5 linhas), Direct (mais curta), follow-up D+3 (com uma ideia concreta) e D+7 (encerramento). Se houver e-mail comercial público e verificado, também `mensagens.email_assunto` + `mensagens.email` (rascunho — nunca enviar). Primeiro nome do dono, elogio com número real, dor observada, ponte, pergunta leve. Respeitar os cuidados do nicho (CFO, CFP, OAB). Nunca mencionar CNPJ ou sócios.
 10. **Gravar, gerar e publicar** — gravar o JSON e rodar `python3 ferramentas/gerar_html.py <json> --pagina <pasta temporária>/<nicho>-<cidade>.html`. Corrigir todo aviso que o script mostrar (inclui e-mail duplicado/formato inválido/sem fonte). Publicar a versão `--pagina` como página privada e guardar o link na memória.
-11. **Autoconferência** — reler cada mensagem contra o anti-exemplo; conferir se nenhuma mensagem se repete entre leads; conferir se todo número citado na mensagem aparece em `presenca` ou `fontes`.
+11. **Enviar ao AdSpot Prospect** — `python3 ferramentas/enviar_adspot_prospect.py <json> --pagina <link da página publicada>`. Manda para o site da equipe (https://adspot-prospect.pages.dev) cada lead com CNPJ: Instagram, Google Maps, site e LinkedIn **da empresa**, mais nome, cidade, WhatsApp, nota, prioridade, oferta e o gancho. Lá o lead aparece em **"Achados pelo agente"**, com botões que abrem direto cada perfil. Só vai o que já está no JSON com fonte; nada de decisor nem dado pessoal. Se der erro 401 (chave) ou de rede, avisar o Vitor na entrega e seguir — a lista em HTML continua valendo. Antes, dá para conferir com `--simular`.
+12. **Autoconferência** — reler cada mensagem contra o anti-exemplo; conferir se nenhuma mensagem se repete entre leads; conferir se todo número citado na mensagem aparece em `presenca` ou `fontes`.
 
 ## Entrega
 - Arquivos: `clientes/adspot/prospeccoes/AAAA-MM-DD_<cidade>_<nichos>.json` e `.html` (cidade e nichos em minúsculas, sem acento, separados por hífen).
@@ -71,6 +72,7 @@ A lista é usada no celular, na hora de abordar. O modelo `ferramentas/modelo-pr
   - os 3 melhores (empresa, dono, Instagram da empresa e do dono, por que agora);
   - o que ficou sem verificar;
   - o link da página para abrir no celular (e o caminho do HTML);
+  - quantos leads foram enviados ao AdSpot Prospect (ou o erro, se o envio falhou);
   - **última linha:** `Próximo passo: abordar <leads A> hoje entre <horário>; follow-up D+3 em <data>.`
 
 ## Fechar o ciclo: onde cada correção do Vitor é gravada

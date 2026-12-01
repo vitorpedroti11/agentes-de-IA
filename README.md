@@ -42,7 +42,7 @@ Isso só lê os `.html` que os dois agentes já geram — não mexe em nenhum `.
 | O método | `metodologia/prospeccao.md` | `metodologia/conteudo.md` |
 | O estado | `clientes/adspot/oferta.md` | `clientes/adspot/conteudo/<cliente>/cliente.json` (um por cliente da agência) |
 | A memória | `.claude/agent-memory/prospector-adspot/MEMORY.md` | `.claude/agent-memory/conteudo-adspot/MEMORY.md` |
-| Ferramentas | `ferramentas/consulta_cnpj.py`, `ferramentas/analisar_site.py`, `ferramentas/listar_leads_anteriores.py`, `ferramentas/gerar_html.py`, `ferramentas/modelo-prospeccao.html` | `ferramentas/gerar_conteudo_html.py`, `ferramentas/modelo-conteudo.html` |
+| Ferramentas | `ferramentas/consulta_cnpj.py`, `ferramentas/analisar_site.py`, `ferramentas/listar_leads_anteriores.py`, `ferramentas/gerar_html.py`, `ferramentas/enviar_adspot_prospect.py`, `ferramentas/modelo-prospeccao.html` | `ferramentas/gerar_conteudo_html.py`, `ferramentas/modelo-conteudo.html` |
 
 ## Prospector Adspot
 
@@ -65,7 +65,14 @@ python3 ferramentas/analisar_site.py https://site-do-lead.com.br         # tempo
 python3 ferramentas/listar_leads_anteriores.py --nicho dentista          # evita repetir empresa/CNPJ já prospectado
 python3 ferramentas/gerar_html.py <prospeccao>.json         # gera a página visual
 python3 ferramentas/gerar_html.py <prospeccao>.json --pagina saida.html   # + versão para publicar (celular)
+python3 ferramentas/enviar_adspot_prospect.py <prospeccao>.json            # manda os leads para o AdSpot Prospect
+python3 ferramentas/enviar_adspot_prospect.py --todos --simular            # mostra o que iria, sem enviar
 ```
+
+### Ligação com o AdSpot Prospect
+O agente envia cada lead para https://adspot-prospect.pages.dev (aba **Buscar empresas → Achados pelo agente**). O envio precisa da chave do agente, que **nunca** vai para este repositório (ele é público). Use uma das opções:
+- **Sessão na nuvem do Claude Code:** guarde a chave como segredo de rede do ambiente para o host `adspot-prospect.pages.dev` (cabeçalho `Authorization`, prefixo `Bearer`). O proxy coloca a chave sozinho e o script não precisa saber dela. Libere também o host `adspot-prospect.pages.dev` na rede do ambiente, se ela for limitada.
+- **No seu computador:** `mkdir -p ~/.config/adspot && nano ~/.config/adspot/agent_key` (cole a chave e salve), ou a variável `ADSPOT_AGENT_KEY`.
 Só usam a biblioteca padrão do Python 3 (`analisar_site.py` usa Playwright automaticamente só se já estiver instalado no ambiente — sem isso, cai sozinho num modo básico com métrica real mesmo assim).
 
 ### Antes da primeira rodada
